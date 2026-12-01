@@ -9,17 +9,14 @@ namespace Evergine.Bindings.ThorVG
 		/// *********************************************************************
 		/// Engine API
 		/// *********************************************************************
-		/// ThorVG requires an active runtime environment to operate.
-		/// Internally, it utilizes a task scheduler to efficiently parallelize rendering operations.
-		/// You can specify the number of worker threads using the
-		/// parameter.
-		/// During initialization, ThorVG will spawn the specified number of threads.
+		/// Sets up the internal task scheduler and launches the specified
+		/// number of worker threads for parallel rendering operations.
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_engine_init", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_engine_init(uint threads);
 
 		/// <summary>
-		/// Cleans up resources and stops any internal threads initialized by tvg_engine_init().
+		/// Releases internal resources and shuts down worker threads initialized by tvg_engine_init().
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_engine_term", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_engine_term();
@@ -124,6 +121,12 @@ namespace Evergine.Bindings.ThorVG
 		[DllImport("thorvg", EntryPoint = "tvg_canvas_sync", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_canvas_sync(IntPtr canvas);
 
+		[DllImport("thorvg", EntryPoint = "tvg_canvas_get_dirty_regions_cnt", CallingConvention = CallingConvention.Cdecl)]
+		public static extern uint tvg_canvas_get_dirty_regions_cnt(IntPtr canvas);
+
+		[DllImport("thorvg", EntryPoint = "tvg_canvas_get_dirty_regions", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_canvas_get_dirty_regions(IntPtr canvas, Tvg_Region* regions, uint cnt);
+
 		/// <summary>
 		/// This function defines a rectangular area of the canvas to be used for drawing operations.
 		/// The specified viewport clips rendering output to the boundaries of that rectangle.
@@ -177,6 +180,15 @@ namespace Evergine.Bindings.ThorVG
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_paint_set_id", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_paint_set_id(IntPtr paint, uint id);
+
+		[DllImport("thorvg", EntryPoint = "tvg_paint_get_data", CallingConvention = CallingConvention.Cdecl)]
+		public static extern void* tvg_paint_get_data(IntPtr paint);
+
+		/// <summary>
+		/// ThorVG does not interpret or manage the lifetime of this data.
+		/// </summary>
+		[DllImport("thorvg", EntryPoint = "tvg_paint_set_data", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_paint_set_data(IntPtr paint, void* data);
 
 		[DllImport("thorvg", EntryPoint = "tvg_paint_scale", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_paint_scale(IntPtr paint, float factor);
@@ -469,7 +481,7 @@ namespace Evergine.Bindings.ThorVG
 
 		/// <summary>
 		/// Specifies how the interior of the shape is determined when its path intersects itself.
-		/// The default fill rule is
+		/// The initial fill rule is
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_shape_set_fill_rule", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_shape_set_fill_rule(IntPtr paint, Tvg_Fill_Rule rule);
@@ -507,6 +519,9 @@ namespace Evergine.Bindings.ThorVG
 		[DllImport("thorvg", EntryPoint = "tvg_radial_gradient_new", CallingConvention = CallingConvention.Cdecl)]
 		public static extern IntPtr tvg_radial_gradient_new();
 
+		[DllImport("thorvg", EntryPoint = "tvg_conic_gradient_new", CallingConvention = CallingConvention.Cdecl)]
+		public static extern IntPtr tvg_conic_gradient_new();
+
 		/// <summary>
 		/// The bounds of the linear gradient are defined as a surface constrained by two parallel lines crossing
 		/// the given points (
@@ -543,6 +558,17 @@ namespace Evergine.Bindings.ThorVG
 
 		[DllImport("thorvg", EntryPoint = "tvg_radial_gradient_get", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_radial_gradient_get(IntPtr grad, float* cx, float* cy, float* r, float* fx, float* fy, float* fr);
+
+		/// <summary>
+		/// The gradient sweeps a full turn clockwise around the center (
+		/// beginning at
+		/// Color stop offsets from 0% to 100% map clockwise over one full turn from
+		/// </summary>
+		[DllImport("thorvg", EntryPoint = "tvg_conic_gradient_set", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_conic_gradient_set(IntPtr grad, float cx, float cy, float angle);
+
+		[DllImport("thorvg", EntryPoint = "tvg_conic_gradient_get", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_conic_gradient_get(IntPtr grad, float* cx, float* cy, float* angle);
 
 		[DllImport("thorvg", EntryPoint = "tvg_gradient_set_color_stops", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_gradient_set_color_stops(IntPtr grad, Tvg_Color_Stop* color_stop, uint cnt);
@@ -611,6 +637,9 @@ namespace Evergine.Bindings.ThorVG
 		[DllImport("thorvg", EntryPoint = "tvg_picture_load_raw", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_picture_load_raw(IntPtr picture, uint* data, uint w, uint h, Tvg_Colorspace cs, [MarshalAs(UnmanagedType.I1)] bool copy);
 
+		[DllImport("thorvg", EntryPoint = "tvg_picture_load_pixels", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_picture_load_pixels(IntPtr picture, uint* data, uint stride, uint w, uint h, Tvg_Colorspace cs, [MarshalAs(UnmanagedType.I1)] bool user_owned);
+
 		/// <summary>
 		/// ThorVG efficiently caches the loaded data using the specified
 		/// address as a key
@@ -624,12 +653,15 @@ namespace Evergine.Bindings.ThorVG
 		public static extern Tvg_Result tvg_picture_load_data(IntPtr picture, byte* data, uint size, [MarshalAs(UnmanagedType.LPUTF8Str)] string mimetype, [MarshalAs(UnmanagedType.LPUTF8Str)] string rpath, [MarshalAs(UnmanagedType.I1)] bool copy);
 
 		/// <summary>
-		/// This callback is invoked when an external asset reference (such as an image source or file path)
-		/// is encountered in a Picture object. It allows the user to provide a custom mechanism for loading
-		/// or substituting assets, such as loading from an external source or a virtual filesystem.
+		/// The callback allows the user to load assets from an external source or a virtual filesystem,
+		/// or provide a substitute. Set
+		/// to
+		/// to invoke it only when internal resolution fails,
+		/// or
+		/// to invoke it before internal resolution.
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_picture_set_asset_resolver", CallingConvention = CallingConvention.Cdecl)]
-		public static extern Tvg_Result tvg_picture_set_asset_resolver(IntPtr picture, delegate* unmanaged[Cdecl]<IntPtr, byte*, void*, bool> resolver, void* data);
+		public static extern Tvg_Result tvg_picture_set_asset_resolver(IntPtr picture, delegate* unmanaged[Cdecl]<IntPtr, byte*, void*, bool> resolver, void* data, [MarshalAs(UnmanagedType.I1)] bool fallback);
 
 		/// <summary>
 		/// The picture content is resized while keeping the default size aspect ratio.
@@ -732,6 +764,9 @@ namespace Evergine.Bindings.ThorVG
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_scene_add_effect_gaussian_blur", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_scene_add_effect_gaussian_blur(IntPtr scene, double sigma, int direction, int border, int quality);
+
+		[DllImport("thorvg", EntryPoint = "tvg_scene_add_effect_motion_blur", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_scene_add_effect_motion_blur(IntPtr scene, double distance, double angle, int quality);
 
 		/// <summary>
 		/// This function adds a drop shadow with a Gaussian blur to the scene. The shadow
@@ -881,6 +916,9 @@ namespace Evergine.Bindings.ThorVG
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_text_get_glyph_metrics", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_text_get_glyph_metrics(IntPtr text, [MarshalAs(UnmanagedType.LPUTF8Str)] string ch, Tvg_Glyph_Metrics* metrics, byte** next);
+
+		[DllImport("thorvg", EntryPoint = "tvg_text_get_length", CallingConvention = CallingConvention.Cdecl)]
+		public static extern uint tvg_text_get_length(IntPtr text);
 
 		/// <summary>
 		/// ThorVG efficiently caches the loaded data using the specified
@@ -1074,11 +1112,80 @@ namespace Evergine.Bindings.ThorVG
 		[DllImport("thorvg", EntryPoint = "tvg_lottie_animation_set_quality", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_lottie_animation_set_quality(IntPtr animation, byte value);
 
+		[DllImport("thorvg", EntryPoint = "tvg_lottie_animation_expressions_supported", CallingConvention = CallingConvention.Cdecl)]
+		public static extern bool tvg_lottie_animation_expressions_supported();
+
 		/// <summary>
 		/// The resolver is invoked whenever the playback state of an audio layer changes.
 		/// It allows applications to synchronize audio playback with the animation timeline.
 		/// </summary>
 		[DllImport("thorvg", EntryPoint = "tvg_lottie_animation_set_audio_resolver", CallingConvention = CallingConvention.Cdecl)]
 		public static extern Tvg_Result tvg_lottie_animation_set_audio_resolver(IntPtr animation, delegate* unmanaged[Cdecl]<Tvg_Audio_Info*, void*, void> resolver, void* data);
+
+		/// <summary>
+		/// The specified volume is applied to all media assets in the animation.
+		/// Each media asset preserves its own volume, and the effective playback
+		/// volume is calculated by multiplying the master volume by the media
+		/// asset's volume.
+		/// A value of 1.0 preserves the original volume.
+		/// A value of 0.0 mutes all media.
+		/// Values greater than 1.0 amplify the playback volume.
+		/// The recommended range is [0.0, 2.0].
+		/// </summary>
+		[DllImport("thorvg", EntryPoint = "tvg_lottie_animation_set_volume", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_lottie_animation_set_volume(IntPtr animation, float volume);
+
+		[DllImport("thorvg", EntryPoint = "tvg_lottie_animation_get_volume", CallingConvention = CallingConvention.Cdecl)]
+		public static extern float tvg_lottie_animation_get_volume(IntPtr animation);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_new", CallingConvention = CallingConvention.Cdecl)]
+		public static extern IntPtr tvg_video_new();
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_del", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_del(IntPtr video);
+
+		/// <summary>
+		/// This function provides access to the internal picture used by the video object
+		/// for rendering video frames. After obtaining the picture, it can be added to a canvas
+		/// enabling control over video frames with this Video object.
+		/// </summary>
+		[DllImport("thorvg", EntryPoint = "tvg_video_get_picture", CallingConvention = CallingConvention.Cdecl)]
+		public static extern IntPtr tvg_video_get_picture(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_play", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_play(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_pause", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_pause(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_stop", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_stop(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_seek", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_seek(IntPtr video, float seconds);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_set_loop", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_set_loop(IntPtr video, [MarshalAs(UnmanagedType.I1)] bool on);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_get_loop", CallingConvention = CallingConvention.Cdecl)]
+		public static extern bool tvg_video_get_loop(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_set_volume", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_set_volume(IntPtr video, float volume);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_get_volume", CallingConvention = CallingConvention.Cdecl)]
+		public static extern float tvg_video_get_volume(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_set_mute", CallingConvention = CallingConvention.Cdecl)]
+		public static extern Tvg_Result tvg_video_set_mute(IntPtr video, [MarshalAs(UnmanagedType.I1)] bool on);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_get_muted", CallingConvention = CallingConvention.Cdecl)]
+		public static extern bool tvg_video_get_muted(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_get_time", CallingConvention = CallingConvention.Cdecl)]
+		public static extern float tvg_video_get_time(IntPtr video);
+
+		[DllImport("thorvg", EntryPoint = "tvg_video_get_duration", CallingConvention = CallingConvention.Cdecl)]
+		public static extern float tvg_video_get_duration(IntPtr video);
 	}
 }

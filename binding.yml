@@ -21,7 +21,7 @@ upstream:
     # by binding-fetch-upstream when it brings in a newer release, which makes this the one
     # place the version lives.
     track: stable
-    current: v1.1.0
+    current: v1.1.4
 
   # One source: thorvg_capi.h is self-contained, including only <stdint.h> and <stdbool.h>.
   # The C++ API in inc/thorvg.h is deliberately not vendored — it is not bindable by P/Invoke.
