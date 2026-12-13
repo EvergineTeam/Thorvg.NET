@@ -31,6 +31,18 @@ namespace Evergine.Bindings.ThorVG
 		public float e33;
 	}
 
+	/// <summary>
+	/// The region is defined by its minimum and maximum x and y coordinates.
+	/// </summary>
+	[StructLayout(LayoutKind.Sequential)]
+	public unsafe struct Tvg_Region
+	{
+		public int xMin;
+		public int yMin;
+		public int xMax;
+		public int yMax;
+	}
+
 	[StructLayout(LayoutKind.Sequential)]
 	public unsafe struct Tvg_Color_Stop
 	{

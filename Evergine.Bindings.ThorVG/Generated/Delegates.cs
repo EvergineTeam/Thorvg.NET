@@ -8,6 +8,7 @@ namespace Evergine.Bindings.ThorVG
 	/// (such as an image or font resource). Implementations should load the asset
 	/// into the given
 	/// object.
+	/// Available embedded image and font data is loaded internally without invoking this callback.
 	/// </summary>
 	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 	public unsafe delegate bool Tvg_Picture_Asset_Resolver(IntPtr paint, [MarshalAs(UnmanagedType.LPUTF8Str)] string src, void* data);
