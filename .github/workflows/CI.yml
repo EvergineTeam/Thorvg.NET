@@ -21,8 +21,8 @@ jobs:
       generator-project: "ThorvgGen/ThorvgGen.csproj"
       generator-name: "ThorvgGen"
       binding-project: "Evergine.Bindings.ThorVG/Evergine.Bindings.ThorVG.csproj"
-      target-framework: "net10.0"
-      dotnet-version: "10.x"
+      target-framework: "net11.0"
+      dotnet-version: "11.x"
       runtime-identifier: "linux-x64"
       build-configuration: "Release"
       nuget-artifacts: ${{ inputs.publish-artifacts || false }}
