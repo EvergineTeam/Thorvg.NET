@@ -5,7 +5,7 @@ toolbox: 1.29.0
 package:
   id: Evergine.Bindings.ThorVG
   project: Evergine.Bindings.ThorVG/Evergine.Bindings.ThorVG.csproj
-  target-framework: net10.0
+  target-framework: net11.0
   runtime-identifier: linux-x64
 
 upstream:
@@ -89,9 +89,9 @@ generator:
 # png/jpg/webp decoders under -Dstatic=true, so -force_load could surface duplicate symbols in
 # an app that also links libpng, libjpeg or libwebp. It would appear as a link error.
 #
-# NOTE — the package stays on a single net10.0 framework even though it carries iOS archives.
-# An iOS consumer resolves lib/net10.0 (net10.0-ios derives from it) and buildTransitive/ is
-# imported whatever the consumer targets. ImGui.Net does the same. Adding a net10.0-ios
+# NOTE — the package stays on a single net11.0 framework even though it carries iOS archives.
+# An iOS consumer resolves lib/net11.0 (net11.0-ios derives from it) and buildTransitive/ is
+# imported whatever the consumer targets. ImGui.Net does the same. Adding a net11.0-ios
 # framework would force the CI onto a Windows runner with workload restore and would hand the
 # iOS SDK a Content item group to embed — JoltPhysics ships that mistake today, at 72 MB
 # against 119 KB for its plain assembly.
