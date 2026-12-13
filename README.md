@@ -8,6 +8,9 @@ This binding is generated from the ThorVG release:
 [![CD](https://github.com/EvergineTeam/Thorvg.NET/actions/workflows/CD.yml/badge.svg)](https://github.com/EvergineTeam/Thorvg.NET/actions/workflows/CD.yml)
 [![Nuget](https://img.shields.io/nuget/v/Evergine.Bindings.ThorVG?logo=nuget)](https://www.nuget.org/packages/Evergine.Bindings.ThorVG)
 
+> Targets .NET 11 (`net11.0`). On .NET 10, stay on `Evergine.Bindings.ThorVG` 2026.12.13.3, the last version built for it.
+> .NET 11 apps need iOS 15.0 or later (built with Xcode 27.2) and Android API 24 or later.
+
 ## Purpose
 
 ThorVG is a lightweight vector graphics engine: it rasterises SVG, Lottie animations, text and
